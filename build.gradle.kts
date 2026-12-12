@@ -1,8 +1,8 @@
 plugins {
-    id("net.fabricmc.fabric-loom") version "1.18-SNAPSHOT"
+    id("net.fabricmc.fabric-loom") version "1.19-SNAPSHOT"
     id("maven-publish")
     id("com.modrinth.minotaur") version "2.+"
-    kotlin("jvm") version "2.3.20"
+    kotlin("jvm")
 }
 
 version = property("mod_version") as String

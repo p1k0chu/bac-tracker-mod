@@ -3,6 +3,8 @@ package com.github.p1k0chu.mcmod.bac_tracker
 import com.github.p1k0chu.mcmod.bac_tracker.Main.logger
 import com.mojang.brigadier.CommandDispatcher
 import com.mojang.brigadier.context.CommandContext
+import net.fabricmc.fabric.api.permission.v1.PermissionContext
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates
 import net.minecraft.commands.CommandBuildContext
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands
@@ -10,6 +12,8 @@ import net.minecraft.network.chat.ClickEvent
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.network.chat.Style
+import net.minecraft.server.permissions.PermissionLevel
+import net.minecraft.server.permissions.PermissionProviderCheck
 import net.minecraft.server.permissions.Permissions
 import net.minecraft.util.CommonColors
 import java.net.URI
@@ -25,10 +29,11 @@ object TrackerCommand {
             Commands.literal("tracker")
                 .then(
                     Commands.literal("reload")
-                        .requires { source: CommandSourceStack ->
-                            source.permissions().hasPermission(Permissions.COMMANDS_ADMIN)
-                                    || source.player?.let { source.server.isSingleplayerOwner(it.nameAndId()) } == true
-                        }
+                        .requires(PermissionPredicates.custom({ context ->
+                            val source = context.get(PermissionContext.COMMAND_SOURCE_STACK)
+                            context.permissionLevel().isEqualOrHigherThan(PermissionLevel.ADMINS)
+                                    || source?.player?.let { source.server.isSingleplayerOwner(it.nameAndId()) } == true
+                        }, false))
                         .executes(::reloadCommand))
                 .then(
                     Commands.literal("sheet")
